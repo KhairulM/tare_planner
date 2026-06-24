@@ -495,11 +495,14 @@ void SensorCoveragePlanner3D::ExplorationStopCallback(
     return;
   }
 
+  bool already_finished = exploration_finished_;
   exploration_finished_ = true;
   start_exploration_ = false;
   lookahead_point_ =
       Eigen::Vector3d(robot_position_.x, robot_position_.y, robot_position_.z);
-  PrintExplorationStatus("Exploration stop signal received", false);
+  if (!already_finished) {
+    PrintExplorationStatus("Exploration stop signal received", false);
+  }
 }
 
 void SensorCoveragePlanner3D::StateEstimationCallback(
