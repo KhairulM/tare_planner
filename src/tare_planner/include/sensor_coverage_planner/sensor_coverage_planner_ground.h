@@ -75,6 +75,7 @@ private:
   // Parameters
   // String
   std::string sub_start_exploration_topic_;
+    std::string sub_stop_exploration_topic_;
   std::string sub_keypose_topic_;
   std::string sub_state_estimation_topic_;
   std::string sub_registered_scan_topic_;
@@ -215,6 +216,7 @@ private:
 
   // ROS subscribers
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr exploration_start_sub_;
+    rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr exploration_stop_sub_;
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr
       registered_scan_sub_;
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr
@@ -247,7 +249,7 @@ private:
   rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr runtime_pub_;
   rclcpp::Publisher<std_msgs::msg::Int32>::SharedPtr
       momentum_activation_count_pub_;
-  // Debug
+    // Debug
   rclcpp::Publisher<geometry_msgs::msg::PointStamped>::SharedPtr
       pointcloud_manager_neighbor_cells_origin_pub_;
 
@@ -257,6 +259,8 @@ private:
   // Callback functions
   void
   ExplorationStartCallback(const std_msgs::msg::Bool::ConstSharedPtr start_msg);
+    void
+    ExplorationStopCallback(const std_msgs::msg::Bool::ConstSharedPtr stop_msg);
   void StateEstimationCallback(
       const nav_msgs::msg::Odometry::ConstSharedPtr state_estimation_msg);
   void RegisteredScanCallback(

@@ -26,6 +26,8 @@ namespace sensor_coverage_planner_3d_ns {
 void SensorCoveragePlanner3D::ReadParameters() {
   this->declare_parameter<std::string>("sub_start_exploration_topic_",
                                        "/exploration_start");
+  this->declare_parameter<std::string>("sub_stop_exploration_topic_",
+                                       "/stop_exploring");
   this->declare_parameter<std::string>("sub_state_estimation_topic_",
                                        "/state_estimation_at_scan");
   this->declare_parameter<std::string>("sub_registered_scan_topic_",
@@ -183,6 +185,8 @@ void SensorCoveragePlanner3D::ReadParameters() {
     std::cout << "Failed to get parameter sub_start_exploration_topic_"
               << std::endl;
   }
+  this->get_parameter("sub_stop_exploration_topic_",
+                      sub_stop_exploration_topic_);
   this->get_parameter("sub_state_estimation_topic_",
                       sub_state_estimation_topic_);
   this->get_parameter("sub_registered_scan_topic_", sub_registered_scan_topic_);
@@ -399,6 +403,10 @@ bool SensorCoveragePlanner3D::initialize() {
       sub_start_exploration_topic_, 5,
       std::bind(&SensorCoveragePlanner3D::ExplorationStartCallback, this,
                 std::placeholders::_1));
+    exploration_stop_sub_ = this->create_subscription<std_msgs::msg::Bool>(
+      sub_stop_exploration_topic_, 5,
+      std::bind(&SensorCoveragePlanner3D::ExplorationStopCallback, this,
+          std::placeholders::_1));
   registered_scan_sub_ =
       this->create_subscription<sensor_msgs::msg::PointCloud2>(
           sub_registered_scan_topic_, 5,
@@ -479,6 +487,19 @@ void SensorCoveragePlanner3D::ExplorationStartCallback(
   if (start_msg->data) {
     start_exploration_ = true;
   }
+}
+
+void SensorCoveragePlanner3D::ExplorationStopCallback(
+    const std_msgs::msg::Bool::ConstSharedPtr stop_msg) {
+  if (!stop_msg->data) {
+    return;
+  }
+
+  exploration_finished_ = true;
+  start_exploration_ = false;
+  lookahead_point_ =
+      Eigen::Vector3d(robot_position_.x, robot_position_.y, robot_position_.z);
+  PrintExplorationStatus("Exploration stop signal received", false);
 }
 
 void SensorCoveragePlanner3D::StateEstimationCallback(
